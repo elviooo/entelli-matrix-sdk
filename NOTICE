@@ -1,0 +1,21 @@
+entelli-matrix-sdk
+==================
+
+Dieses Paket verteilt eine unveränderte Übersetzung des Matrix Rust SDK
+(https://github.com/matrix-org/matrix-rust-sdk), Copyright The Matrix.org
+Foundation C.I.C. und Mitwirkende, lizenziert unter der Apache License 2.0
+(siehe LICENSE).
+
+- Quelle: matrix-org/matrix-rust-sdk, Commit
+  997dd25af8db25ae7464a55f9bef20052bfb8185 (derselbe Stand wie
+  element-hq/matrix-rust-components-swift 26.12.17).
+- Änderungen am Quelltext: keine. Gegenüber dem offiziellen Paket ist nur
+  zusätzlich das Ziel aarch64-apple-darwin (macOS) übersetzt; Bau mit
+  scripts/baue-matrix-sdk.sh.
+- Sources/MatrixRustSDK enthält die von UniFFI aus diesem Stand erzeugten
+  Swift-Bindungen.
+- Die Binärdatei bindet weitere Rust-Bibliotheken statisch ein; deren
+  Lizenzen und Hinweise stehen in THIRD_PARTY_LICENSES.txt (vom Bauskript
+  aus dem Abhängigkeitsbaum erzeugt) und liegen dem Zip bei.
+
+Das Matrix Rust SDK enthält keine eigene NOTICE-Datei.
