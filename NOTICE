@@ -9,9 +9,10 @@ Foundation C.I.C. und Mitwirkende, lizenziert unter der Apache License 2.0
 - Quelle: matrix-org/matrix-rust-sdk, Commit
   997dd25af8db25ae7464a55f9bef20052bfb8185 (derselbe Stand wie
   element-hq/matrix-rust-components-swift 26.12.17).
-- Änderungen am Quelltext: keine. Gegenüber dem offiziellen Paket sind nur
-  zusätzlich die Ziele aarch64-apple-darwin und x86_64-apple-darwin (macOS)
-  übersetzt; Bau mit scripts/baue-matrix-sdk.sh.
+- Änderungen am Quelltext: keine. Abweichungen vom offiziellen Paket nur im
+  Bau: zusätzlich die Ziele aarch64-apple-darwin und x86_64-apple-darwin
+  (macOS 14), iOS-Mindestversion 17 statt 16, eigene Werkzeugstände (im
+  Release-Text genannt); Bau mit scripts/baue-matrix-sdk.sh.
 - Sources/MatrixRustSDK enthält die von UniFFI aus diesem Stand erzeugten
   Swift-Bindungen.
 - Die Binärdatei bindet weitere Rust-Bibliotheken statisch ein; deren

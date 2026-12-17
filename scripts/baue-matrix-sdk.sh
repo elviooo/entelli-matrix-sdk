@@ -29,7 +29,7 @@ SDK_COMMIT="997dd25af8db25ae7464a55f9bef20052bfb8185"
 UPSTREAM_VERSION="26.12.17"
 # Eigene Zählung hinter der Upstream-Version, damit ein Neubau desselben SDK-Stands eine neue
 # Version bekommt (SwiftPM verlangt Semver: 26.12.17-entelli.1 ist eine Vorabversion von 26.12.17).
-VERSION="${VERSION:-${UPSTREAM_VERSION}-entelli.3}"
+VERSION="${VERSION:-${UPSTREAM_VERSION}-entelli.4}"
 PROFILE="small-release-stripped"
 TARGETS=(aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-darwin x86_64-apple-darwin)
 # Wie Entelli (EntelliKit/Package.swift): iOS 17, macOS 14. Ohne Angabe übersetzt cc die
@@ -47,9 +47,20 @@ fi
 VEROEFFENTLICHEN=0
 [[ "${1:-}" == "--veroeffentlichen" ]] && VEROEFFENTLICHEN=1
 
+# Werkzeuge, mit denen 26.12.17-entelli.* gebaut ist. xtask ruft fest `rustup run stable` auf; deshalb wird
+# hier geprüft statt gewählt. Abweichung bricht ab (ERLAUBE_ANDERE_WERKZEUGE=1 übergeht das bewusst).
+RUST_ERWARTET="rustc 1.100.1 (20ddd0171 2026-11-25)"
+XCODE_ERWARTET="Xcode 27.3 Build version 27C47"
+
 export PATH="$HOME/.cargo/bin:$PATH"
 command -v rustup >/dev/null || { echo "rustup fehlt (https://rustup.rs, Benutzerordner)." >&2; exit 1; }
-rustup target add "${TARGETS[@]}" >/dev/null
+rustup target add --toolchain stable "${TARGETS[@]}" >/dev/null
+RUST_IST="$(rustup run stable rustc --version)"
+XCODE_IST="$(xcodebuild -version | tr '\n' ' ' | sed 's/ $//')"
+if [[ "$RUST_IST" != "$RUST_ERWARTET" || "$XCODE_IST" != "$XCODE_ERWARTET" ]]; then
+  echo "Werkzeuge weichen ab: $RUST_IST / $XCODE_IST (erwartet $RUST_ERWARTET / $XCODE_ERWARTET)" >&2
+  [[ "${ERLAUBE_ANDERE_WERKZEUGE:-0}" == 1 ]] || exit 1
+fi
 
 if [[ ! -d "$SDK_DIR/.git" ]]; then
   git init -q "$SDK_DIR"
@@ -77,13 +88,15 @@ cd "$SDK_DIR"
 start=$(date +%s)
 for target in "${TARGETS[@]}"; do
   fertig="$AUSGABE/libs/$target/libmatrix_sdk_ffi.a"
+  # Wiederverwendung nur innerhalb eines Laufs gedacht (Abbruch, Neustart). Für einen neuen SDK-Stand oder andere
+  # Einstellungen $AUSGABE vorher leeren.
   if [[ -f "$fertig" ]]; then echo "-- $target schon gebaut, übersprungen"; continue; fi
   echo "-- baue $target ($(date +%H:%M))"
   $SCHWER cargo xtask swift build-framework --profile "$PROFILE" --target "$target" \
     --ios-deployment-target "$IOS_DEPLOYMENT_TARGET" --macos-deployment-target "$MACOS_DEPLOYMENT_TARGET"
   mkdir -p "$(dirname "$fertig")"
   cp "target/$target/$PROFILE/libmatrix_sdk_ffi.a" "$fertig"
-  # Zwischenstände eines Ziels sind ~10 GB; die Platte reicht nicht für alle drei zugleich.
+  # Zwischenstände eines Ziels fallen nach dem Kopieren weg; die Platte reicht nicht für alle Ziele zugleich.
   rm -rf "target/$target"
 done
 
@@ -116,8 +129,11 @@ cp -R "$GEN/swift" "$AUSGABE/swift"
 python3 -I "$PAKET_DIR/scripts/lizenzen.py" "$SDK_DIR" "$(IFS=,; echo "${TARGETS[*]}")" sentry "$PAKET_DIR/THIRD_PARTY_LICENSES.txt"
 cp "$PAKET_DIR/LICENSE" "$PAKET_DIR/NOTICE" "$PAKET_DIR/THIRD_PARTY_LICENSES.txt" "$AUSGABE/MatrixSDKFFI.xcframework/"
 
-# Zip ohne Zeitstempel-Rauschen: feste mtime, sortierte Reihenfolge, keine Mac-Extras.
+# Zip ohne Zeitstempel-Rauschen: feste mtime (in UTC, zip speichert Ortszeit), feste Rechte, sortierte
+# Reihenfolge, keine Mac-Extras. Sonst hinge die Prüfsumme an Zeitzone und umask des Bau-Rechners.
 cd "$AUSGABE"
+export TZ=UTC
+chmod -R u=rwX,go=rX MatrixSDKFFI.xcframework
 find MatrixSDKFFI.xcframework -exec touch -h -t "$(date -r "$SOURCE_DATE_EPOCH" +%Y%m%d%H%M.%S)" {} +
 rm -f MatrixSDKFFI.xcframework.zip
 find MatrixSDKFFI.xcframework | LC_ALL=C sort | zip -q -X -@ MatrixSDKFFI.xcframework.zip
@@ -139,7 +155,7 @@ if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
   echo "Tag $VERSION gibt es schon. Neue Version über VERSION=… setzen." >&2; exit 1
 fi
 gh release create "$VERSION" -R "$REPO" --draft --title "$VERSION" \
-  --notes "matrix-rust-sdk $SDK_COMMIT, Profil $PROFILE, Ziele ${TARGETS[*]} (iOS $IOS_DEPLOYMENT_TARGET, macOS $MACOS_DEPLOYMENT_TARGET). Prüfsumme $CHECKSUM. Bau: scripts/baue-matrix-sdk.sh" \
+  --notes "matrix-rust-sdk $SDK_COMMIT, Profil $PROFILE, Ziele ${TARGETS[*]} (iOS $IOS_DEPLOYMENT_TARGET, macOS $MACOS_DEPLOYMENT_TARGET). $RUST_IST, $XCODE_IST. Prüfsumme $CHECKSUM. Bau: scripts/baue-matrix-sdk.sh" \
   "$AUSGABE/MatrixSDKFFI.xcframework.zip"
 ASSET_ID="$(gh api "repos/$REPO/releases" --jq ".[] | select(.tag_name == \"$VERSION\") | .assets[] | select(.name == \"MatrixSDKFFI.xcframework.zip\") | .id")"
 [[ -n "$ASSET_ID" ]] || { echo "Anhang nicht gefunden" >&2; exit 1; }

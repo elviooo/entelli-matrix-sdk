@@ -21,7 +21,7 @@ arm64 scheiterte jedes Archivieren am Linker. Der iOS-Simulator ist nur arm64 (w
 ## Einbinden
 
 ```swift
-.package(url: "https://github.com/elviooo/entelli-matrix-sdk", exact: "26.12.17-entelli.3"),
+.package(url: "https://github.com/elviooo/entelli-matrix-sdk", exact: "26.12.17-entelli.4"),
 // …
 .product(name: "MatrixRustSDK", package: "entelli-matrix-sdk"),
 ```
@@ -45,7 +45,8 @@ scripts/baue-matrix-sdk.sh                    # baut nach ../ausgabe, ändert ni
 scripts/baue-matrix-sdk.sh --veroeffentlichen # dazu Release, Package.swift, Tag
 ```
 
-Voraussetzungen: Xcode, `rustup` (Benutzerordner), ~30 GB freier Platz während des Baus. Das Skript
+Voraussetzungen: Xcode 27.3 (27C47), `rustup` mit stable = rustc 1.100.1 (das Skript prüft beides),
+~15 GB freier Platz während des Baus. Gemessen am 17./18.12.2026 auf M4 Pro: je Ziel 8–15 Minuten. Das Skript
 holt das SDK am festen Commit, baut die Ziele nacheinander (Zwischenstände eines Ziels werden danach
 gelöscht), setzt das XCFramework mit `cargo xtask swift build-framework --prebuilt` zusammen, legt
 die Lizenzen bei und packt mit fester Zeit und Reihenfolge.
