@@ -28,7 +28,7 @@ SDK_COMMIT="997dd25af8db25ae7464a55f9bef20052bfb8185"
 UPSTREAM_VERSION="26.12.17"
 # Eigene Zählung hinter der Upstream-Version, damit ein Neubau desselben SDK-Stands eine neue
 # Version bekommt (SwiftPM verlangt Semver: 26.12.17-entelli.1 ist eine Vorabversion von 26.12.17).
-VERSION="${VERSION:-${UPSTREAM_VERSION}-entelli.1}"
+VERSION="${VERSION:-${UPSTREAM_VERSION}-entelli.2}"
 PROFILE="small-release-stripped"
 TARGETS=(aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-darwin)
 # Wie Entelli (EntelliKit/Package.swift): iOS 17, macOS 14. Ohne Angabe übersetzt cc die
@@ -96,9 +96,18 @@ done
 cargo xtask swift build-framework --profile "$PROFILE" --prebuilt "${args[@]}"
 for target in "${TARGETS[@]}"; do rm -rf "target/$target"; done
 
-GEN="$SDK_DIR/generated"
+GEN="$SDK_DIR/bindings/apple/generated"
 rm -rf "$AUSGABE/MatrixSDKFFI.xcframework" "$AUSGABE/swift"
 cp -R "$GEN/MatrixSDKFFI.xcframework" "$AUSGABE/"
+# xcodebuild -create-xcframework schreibt die Bibliotheken in wechselnder Reihenfolge ins Info.plist; ohne
+# Sortieren ergäbe derselbe Bau jedes Mal eine andere Prüfsumme.
+python3 -I -c '
+import plistlib, sys
+p = sys.argv[1]
+d = plistlib.load(open(p, "rb"))
+d["AvailableLibraries"].sort(key=lambda l: l["LibraryIdentifier"])
+plistlib.dump(d, open(p, "wb"), sort_keys=True)
+' "$AUSGABE/MatrixSDKFFI.xcframework/Info.plist"
 cp -R "$GEN/swift" "$AUSGABE/swift"
 
 # Lizenzen gehören zur Binärdatei: Apache-2.0 des SDK, unsere NOTICE und die Texte aller statisch

@@ -21,7 +21,7 @@ Apps, die das Paket einbinden, bauen am Mac deshalb nur für arm64
 ## Einbinden
 
 ```swift
-.package(url: "https://github.com/elviooo/entelli-matrix-sdk", exact: "26.12.17-entelli.1"),
+.package(url: "https://github.com/elviooo/entelli-matrix-sdk", exact: "26.12.17-entelli.2"),
 // …
 .product(name: "MatrixRustSDK", package: "entelli-matrix-sdk"),
 ```
