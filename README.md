@@ -2,26 +2,26 @@
 
 Matrix Rust SDK als Swift-Paket **mit macOS**. Gleicher SDK-Stand und gleiches Profil wie
 [element-hq/matrix-rust-components-swift](https://github.com/element-hq/matrix-rust-components-swift)
-26.12.17, zusätzlich das Ziel `aarch64-apple-darwin`. Damit läuft der Messenger in der Mac-App von
+26.12.17, zusätzlich macOS (`aarch64-apple-darwin`, `x86_64-apple-darwin`). Damit läuft der Messenger in der Mac-App von
 Entelli (elviooo/entelli).
 
 | | |
 |---|---|
 | SDK | matrix-org/matrix-rust-sdk @ `997dd25af8db25ae7464a55f9bef20052bfb8185` |
-| Ziele | `aarch64-apple-ios`, `aarch64-apple-ios-sim`, `aarch64-apple-darwin` |
+| Ziele | `aarch64-apple-ios`, `aarch64-apple-ios-sim`, `aarch64-apple-darwin`, `x86_64-apple-darwin` |
 | Mindestens | iOS 17, macOS 14 |
 | Profil | `small-release-stripped` (wie die offizielle Release) |
 | Produkt | `MatrixRustSDK` (gleicher Modulname wie das offizielle Paket) |
 
-**macOS nur arm64.** macOS 27 läuft nur noch auf Apple Silicon, die Rechner im Team sind Apple
-Silicon, und ein x86_64-Slice verdoppelte Bauzeit und Plattenbedarf, ohne dass ihn jemand nutzt.
-Apps, die das Paket einbinden, bauen am Mac deshalb nur für arm64
-(`"ARCHS[sdk=macosx*]" = arm64`). Der iOS-Simulator ist ebenfalls nur arm64 (wie offiziell).
+**macOS universell (arm64 + x86_64).** Im Team gibt es keinen Intel-Mac, aber Xcode baut Mac-Apps
+im Release universell, und das dynamische Produkt `MatrixRustSDK` übernimmt eine
+`ARCHS`-Einschränkung der App nicht (auch nicht projektweit gesetzt, geprüft am 18.12.2026). Mit nur
+arm64 scheiterte jedes Archivieren am Linker. Der iOS-Simulator ist nur arm64 (wie offiziell).
 
 ## Einbinden
 
 ```swift
-.package(url: "https://github.com/elviooo/entelli-matrix-sdk", exact: "26.12.17-entelli.2"),
+.package(url: "https://github.com/elviooo/entelli-matrix-sdk", exact: "26.12.17-entelli.3"),
 // …
 .product(name: "MatrixRustSDK", package: "entelli-matrix-sdk"),
 ```

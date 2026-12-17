@@ -7,9 +7,10 @@
 # bauen also mit demselben Werkzeug und Profil wie die offizielle Release
 # (matrix-rust-components-swift/.github/workflows/release.yml) und nehmen macOS dazu.
 #
-# macOS nur arm64: macOS 27 läuft ausschließlich auf Apple Silicon, die Rechner im Team sind
-# Apple Silicon, und ein x86_64-Slice verdoppelte Bauzeit, Plattenbedarf (~10 GB je Ziel) und
-# die macOS-Bibliothek für keinen Nutzer. Die App baut am Mac deshalb nur für arm64.
+# macOS mit arm64 UND x86_64, obwohl kein Intel-Mac im Team ist: Xcode baut Mac-Apps im Release
+# universell, und das dynamische Paketprodukt MatrixRustSDK übernimmt eine ARCHS-Einschränkung der
+# App nicht (auch nicht projektweit, geprüft 18.12.). Ohne x86_64 scheitert jedes Archivieren am
+# Linker, solange nicht jeder Bau ARCHS=arm64 von außen setzt. Kosten: ~15 min Bau, ~25 MB im Zip.
 #
 # Aufruf:
 #   scripts/baue-matrix-sdk.sh                 # nur bauen, Ergebnis unter $AUSGABE
@@ -28,9 +29,9 @@ SDK_COMMIT="997dd25af8db25ae7464a55f9bef20052bfb8185"
 UPSTREAM_VERSION="26.12.17"
 # Eigene Zählung hinter der Upstream-Version, damit ein Neubau desselben SDK-Stands eine neue
 # Version bekommt (SwiftPM verlangt Semver: 26.12.17-entelli.1 ist eine Vorabversion von 26.12.17).
-VERSION="${VERSION:-${UPSTREAM_VERSION}-entelli.2}"
+VERSION="${VERSION:-${UPSTREAM_VERSION}-entelli.3}"
 PROFILE="small-release-stripped"
-TARGETS=(aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-darwin)
+TARGETS=(aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-darwin x86_64-apple-darwin)
 # Wie Entelli (EntelliKit/Package.swift): iOS 17, macOS 14. Ohne Angabe übersetzt cc die
 # C-Abhängigkeiten (SQLite) für die SDK-Version von Xcode, und der Linker warnt bei jeder App.
 IOS_DEPLOYMENT_TARGET="17.0"
