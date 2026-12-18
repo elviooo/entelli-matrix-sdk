@@ -4,12 +4,12 @@
 // version, checksum und assetId setzt scripts/baue-matrix-sdk.sh --veroeffentlichen.
 import PackageDescription
 
-let version = "26.12.17-entelli.3"
-let checksum = "1668a64e91e77cfde5eb7bfa0c9a7554d32e798ce95fc55f73ac972241721074"
+let version = "26.12.17-entelli.4"
+let checksum = "ca6ceb8b9a90778f54f627ae4d06fa1574159bb7bbbeb41a21f1570f635293ec"
 let sdkCommit = "997dd25af8db25ae7464a55f9bef20052bfb8185"
 // Das Repo ist privat: SwiftPM lädt Release-Anhänge nur über die API-Adresse (mit ~/.netrc für
 // api.github.com, siehe README), nicht über github.com/…/releases/download.
-let assetId = "898361198"
+let assetId = "898469252"
 let url = "https://api.github.com/repos/elviooo/entelli-matrix-sdk/releases/assets/\(assetId).zip"
 
 let package = Package(
